@@ -5,6 +5,10 @@
 Statikus weboldal, build lépés és szerver nélkül. A böngészőben fut, az eredményeket a `localStorage` tárolja.
 Világos és sötét téma: a jobb felső gombbal váltható; alapból a rendszer beállítását követi, a választást megjegyzi.
 
+**Adatbázis (kérdésbank):** a felső menü „Adatbázis” fülén minden kérdés böngészhető teszt indítása nélkül.
+Szűrhető kategóriára, típusra, szövegre (ékezet nélkül is), a hibásan megválaszoltakra és a megjelöltekre.
+Kérdésenként: kipróbálás (Ellenőrzés), „Megoldás mutatása” magyarázattal, „Újra”; vagy egyszerre minden megoldás.
+
 ## Kipróbálás a saját gépen
 Nyisd meg az `index.html`-t böngészőben (dupla kattintás), vagy indíts egy helyi szervert:
 

@@ -10,6 +10,7 @@ window.KURZUS = {
       leiras: "Gyakorlóoldal a 2. ZH-hoz (6–8. előadás, 9–14. gyakorlat). A válaszaid és eredményeid csak a saját böngésződben tárolódnak.",
       elemek: [
         { tip: "fajl", cim: "2. ZH összefoglaló", href: "files/ZH2_osszefoglalo.pdf", leiras: "PDF, 22 oldal" },
+        { tip: "adatbazis", cim: "Kérdésbank (adatbázis)", href: "#/kerdesbank", leiras: "Az összes kérdés böngészése és szűrése megoldásokkal, teszt indítása nélkül" },
         { tip: "kviz", id: "zh2proba" },
         { tip: "kviz", id: "hibaim" },
       ],

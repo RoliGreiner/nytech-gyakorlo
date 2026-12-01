@@ -25,6 +25,7 @@
     x: '<svg viewBox="0 0 16 16" class="text-danger"><path d="M4.2 3.1 8 6.9l3.8-3.8 1.1 1.1L9.1 8l3.8 3.8-1.1 1.1L8 9.1l-3.8 3.8-1.1-1.1L6.9 8 3.1 4.2z"/></svg>',
     reszben: '<svg viewBox="0 0 16 16" class="text-warning"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg>',
     zaszlo: '<svg viewBox="0 0 16 16"><path d="M3 1.5v13.5h1.5V9.5h8l-1.8-3 1.8-3h-8V1.5z"/></svg>',
+    adatbazis: '<svg viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 3.4 4 5.2v13.6C4 20.6 7.6 22 12 22s8-1.4 8-3.2V5.2C20 3.4 16.4 2 12 2zm0 1.8c3.6 0 6.2 1 6.2 1.4S15.6 6.6 12 6.6 5.8 5.6 5.8 5.2 8.4 3.8 12 3.8zM5.8 7.6c1.5.8 3.7 1.2 6.2 1.2s4.7-.4 6.2-1.2v3.6c0 .5-2.6 1.6-6.2 1.6s-6.2-1.1-6.2-1.6V7.6zm0 6c1.5.8 3.7 1.2 6.2 1.2s4.7-.4 6.2-1.2v5.2c0 .5-2.6 1.4-6.2 1.4s-6.2-.9-6.2-1.4v-5.2z"/></svg>',
   };
   const visszaIkon = (frac) => `<span class="feedback-icon">${frac >= 0.999 ? IKON.pipa : frac <= 0.001 ? IKON.x : IKON.reszben}</span>`;
 
@@ -40,6 +41,12 @@
   bankFeltolt("moodle", window.KVIZ_MOODLE);
   bankFeltolt("uj", window.KVIZ_UJ);
   const MINDEN_QID = Object.values(BANK_LISTA).flat();
+  const qKat = (qid) => qid.split(":").slice(0, 2).join(":");
+  const BANK_CIM = {};      // "uj:sz6" -> "6. Számítógépes szemantika"
+  for (const kv of Object.values(K.kvizek)) {
+    if (kv.forras.length === 1 && BANK_LISTA[kv.forras[0]]) BANK_CIM[kv.forras[0]] = (kv.forras[0].startsWith("moodle:") ? "Moodle – " : "") + kv.cim;
+  }
+  const TIPUS_NEV = { mc: "Feleletválasztós", tf: "Igaz/hamis", cloze: "Kitöltős", match: "Párosítós" };
 
   // ------------------------------------------------------------------ tárolás
   function betolt() {
@@ -50,6 +57,8 @@
   T.probak = T.probak || {}; T.kerdesStat = T.kerdesStat || {};
   const ment = () => { try { localStorage.setItem(TAROLO_KULCS, JSON.stringify(T)); } catch (e) { /* tele a tároló */ } };
   const probak = (kid) => (T.probak[kid] = T.probak[kid] || []);
+  // a kérdésbank „próbálkozása”: csak a memóriában él (a megjelölések viszont megmaradnak)
+  const ELONEZET = { valasz: {}, ellenorizve: {}, felfedve: {}, perm: {}, get jelolt() { return (T.bankJelolt = T.bankJelolt || {}); } };
   const folyamatban = (kid) => probak(kid).find((p) => p.allapot === "folyamatban");
 
   // ------------------------------------------------------------------ kvíz összeállítása
@@ -133,12 +142,20 @@
   }
 
   // ------------------------------------------------------------------ kérdés megjelenítése
-  // mod: "proba" (szerkeszthető) vagy "attekintes"
+  // mod: "proba" (szerkeszthető), "attekintes" (lezárt) vagy "elonezet" (kérdésbank: kipróbálás / megoldás mutatása)
+  function megoldasErtek(r) {
+    if (r.k === "text") return r.a[0];
+    if (r.k === "sel") return String(r.c);
+    if (r.k === "multi") return r.c.slice();
+    return r.mut || fmt(r.a, r.tol && r.tol < 0.01 ? 3 : r.tol ? 2 : 0);
+  }
   function kerdesHTML(kid, p, qid, sorszam, mod) {
     const q = BANK[qid];
-    const kviz = K.kvizek[kid];
+    const kviz = K.kvizek[kid] || { viselkedes: "azonnali" };
+    const elonezet = mod === "elonezet";
+    const felfed = elonezet && !!(p.felfedve && p.felfedve[qid]);
     const v = p.valasz[qid];
-    const lezart = mod === "attekintes" || p.ellenorizve[qid];
+    const lezart = mod === "attekintes" || p.ellenorizve[qid] || felfed;
     const mutat = lezart;
     const frac = pontoz(qid, v);
     const valaszolt = megvalaszolt(qid, v);
@@ -147,9 +164,14 @@
     const nev = `q${sorszam}`;
 
     let allapot, pontSz;
-    if (mutat) { allapot = valaszolt ? allapotSzoveg(frac) : "Nincs rá válasz"; pontSz = `${fmt(valaszolt ? frac : 0)}/1,00 pont`; }
+    if (mutat) { allapot = valaszolt ? allapotSzoveg(frac) : felfed ? "Megoldás" : "Nincs rá válasz"; pontSz = `${fmt(valaszolt ? frac : 0)}/1,00 pont`; }
     else { allapot = valaszolt ? "Válasz elmentve" : "Még nincs rá válasz"; pontSz = "1,00 pont szerezhető"; }
-    const allOszt = mutat ? (valaszolt ? allapotOsztaly(frac) : "notanswered") : valaszolt ? "answersaved" : "notyetanswered";
+    if (elonezet) {
+      const st = T.kerdesStat[qid];
+      pontSz = `<span class="kat">${esc(BANK_CIM[qKat(qid)] || qKat(qid))}</span><span class="tipus">${TIPUS_NEV[q.t]}</span>` +
+        (st ? `<span class="stat">Eddig: ${st.jo}× jó, ${st.rossz}× hibás</span>` : "");
+    }
+    const allOszt = mutat ? (valaszolt ? allapotOsztaly(frac) : felfed ? "correct" : "notanswered") : valaszolt ? "answersaved" : "notyetanswered";
 
     let torzs = "";
     if (q.t === "mc") {
@@ -161,6 +183,7 @@
         const be = kiv.includes(oi);
         let cls = "", ik = "";
         if (mutat && be) { cls = q.c.includes(oi) ? "correct" : "incorrect"; ik = visszaIkon(q.c.includes(oi) ? 1 : 0); }
+        else if (elonezet && mutat && q.c.includes(oi)) { cls = "correct"; ik = visszaIkon(1); }
         const id = `${nev}_${oi}`;
         torzs += `<div class="r${pos % 2} ${cls}"><input type="${tobb ? "checkbox" : "radio"}" id="${id}" name="${nev}" data-qid="${qid}" data-opt="${oi}"${be ? " checked" : ""}${dis}>` +
           `<label for="${id}"><span class="answernumber">${betu(pos)}</span>${q.o[oi]}</label>${ik}</div>`;
@@ -172,6 +195,7 @@
         const be = v === ert;
         let cls = "", ik = "";
         if (mutat && be) { cls = ert === q.c ? "correct" : "incorrect"; ik = visszaIkon(ert === q.c ? 1 : 0); }
+        else if (elonezet && mutat && ert === q.c) { cls = "correct"; ik = visszaIkon(1); }
         const id = `${nev}_${pos}`;
         torzs += `<div class="r${pos} ${cls}"><input type="radio" id="${id}" name="${nev}" data-qid="${qid}" data-tf="${ert}"${be ? " checked" : ""}${dis}><label for="${id}">${cim}</label>${ik}</div>`;
       });
@@ -182,7 +206,8 @@
       const vv = v || [];
       torzs += `<table class="answer"><tbody>`;
       q.r.forEach(([bal], i) => {
-        const val = vv[i];
+        let val = vv[i];
+        if (felfed && (val === undefined || val === "")) val = String(i);   // megoldás mutatása: a helyes párt kiválasztjuk
         let cls = "", ik = "";
         if (mutat && val !== undefined && val !== "") { const ok = Number(val) === i; cls = ok ? "correct" : "incorrect"; ik = visszaIkon(ok ? 1 : 0); }
         torzs += `<tr><td class="text">${bal}</td><td class="control"><select class="${cls}" data-qid="${qid}" data-row="${i}"${dis}><option value="">Válasszon...</option>` +
@@ -195,8 +220,11 @@
     if (q.t === "cloze") {
       const vv = v || [];
       szoveg = q.q.replace(/\[\[(\d+)\]\]/g, (_, n) => {
-        const i = Number(n) - 1, r = q.p[i], val = vv[i];
-        const fr = reszPont(r, val);
+        const i = Number(n) - 1, r = q.p[i];
+        let val = vv[i];
+        const ures = r.k === "multi" ? !(val || []).length : val === undefined || String(val).trim() === "";
+        if (felfed && ures) val = megoldasErtek(r);   // megoldás mutatása: a helyes érték kerül a mezőbe
+        const fr = felfed && ures ? 1 : reszPont(r, val);
         const van = r.k === "multi" ? (val || []).length > 0 : val !== undefined && String(val).trim() !== "";
         const cls = mutat && van ? allapotOsztaly(fr).replace("partiallycorrect", "incorrect") : mutat ? "incorrect" : "";
         const ik = mutat ? visszaIkon(van ? fr : 0) : "";
@@ -217,19 +245,24 @@
       });
     }
 
-    const ellenorzesGomb = mod === "proba" && kviz.viselkedes === "azonnali" && !p.ellenorizve[qid]
+    let ellenorzesGomb = mod === "proba" && kviz.viselkedes === "azonnali" && !p.ellenorizve[qid]
       ? `<div class="im-controls"><button class="btn btn-secondary" data-act="ellenoriz" data-qid="${qid}">Ellenőrzés</button></div>` : "";
+    if (elonezet) {
+      ellenorzesGomb = `<div class="im-controls">` + (lezart
+        ? `<button class="btn btn-secondary" data-act="ujra" data-qid="${qid}">Újra</button>`
+        : `<button class="btn btn-secondary" data-act="ellenoriz" data-qid="${qid}">Ellenőrzés</button><button class="btn btn-outline" data-act="felfed" data-qid="${qid}">Megoldás mutatása</button>`) + `</div>`;
+    }
 
     let kimenet = "";
     if (mutat) {
-      const spec = !valaszolt ? "Nem adott választ." : frac >= 0.999 ? "A válasz helyes." : frac <= 0.001 ? "A válasz helytelen." : "A válasz részben helyes.";
+      const spec = !valaszolt ? (felfed ? "A helyes megoldás:" : "Nem adott választ.") : frac >= 0.999 ? "A válasz helyes." : frac <= 0.001 ? "A válasz helytelen." : "A válasz részben helyes.";
       kimenet = `<div class="outcome"><div class="feedback"><div class="specificfeedback">${spec}</div>` +
         (q.fb ? `<div class="generalfeedback">${q.fb}</div>` : "") +
         `<div class="rightanswer">${esc(helyesValaszSzoveg(qid))}</div></div></div>`;
     }
 
-    const jelolt = !!p.jelolt[qid];
-    return `<div class="que ${tipusOszt} ${kviz.viselkedes === "azonnali" ? "immediatefeedback" : "deferredfeedback"} ${allOszt}" id="kerdes-${sorszam}">
+    const jelolt = !!(p.jelolt && p.jelolt[qid]);
+    return `<div class="que ${tipusOszt} ${kviz.viselkedes === "azonnali" ? "immediatefeedback" : "deferredfeedback"} ${allOszt}${elonezet ? " elonezet" : ""}" id="kerdes-${sorszam}" data-qid="${qid}">
       <div class="info"><h3 class="no">Kérdés <span class="qno">${sorszam}</span></h3><div class="state">${allapot}</div><div class="grade">${pontSz}</div>
         <div class="questionflag ${jelolt ? "flagged" : ""}"><a href="#" data-act="zaszlo" data-qid="${qid}">${IKON.zaszlo}<span>${jelolt ? "Megjelölés eltávolítása" : "Kérdés megjelölése"}</span></a></div></div>
       <div class="content"><div class="formulation clearfix"><div class="qtext">${szoveg}</div>${torzs}${ellenorzesGomb}</div>${kimenet}</div></div>`;
@@ -238,7 +271,7 @@
   // ------------------------------------------------------------------ oldalak
   const morzsa = (elemek) => `<nav class="breadcrumb">` + elemek.map(([c, h]) => (h ? `<a href="${h}">${esc(c)}</a>` : `<span>${esc(c)}</span>`)).join('<span class="sep">/</span>') + `</nav>`;
   const fejlec = (aktiv) => `<div class="page-header"><h1>${esc(K.cim)}</h1></div>
-    <nav class="secondary-nav"><a href="#/" class="${aktiv === "kurzus" ? "active" : ""}">Kurzus</a><a href="#/eredmenyek" class="${aktiv === "eredmenyek" ? "active" : ""}">Eredményeim</a><a href="#/kviz/hibaim" class="${aktiv === "hibaim" ? "active" : ""}">Hibáim gyakorlása</a></nav>`;
+    <nav class="secondary-nav"><a href="#/" class="${aktiv === "kurzus" ? "active" : ""}">Kurzus</a><a href="#/kerdesbank" class="${aktiv === "kerdesbank" ? "active" : ""}">Adatbázis</a><a href="#/eredmenyek" class="${aktiv === "eredmenyek" ? "active" : ""}">Eredményeim</a><a href="#/kviz/hibaim" class="${aktiv === "hibaim" ? "active" : ""}">Hibáim gyakorlása</a></nav>`;
   const tevekenysegFej = (kid, alcim) => `<div class="activity-header"><span class="activityiconcontainer quiz">${IKON.kviz}</span><div><div class="modtype">Kvíz</div><h1>${esc(K.kvizek[kid].cim)}</h1>${alcim ? `<div class="muted">${alcim}</div>` : ""}</div></div>`;
 
   function legjobb(kid) {
@@ -255,6 +288,8 @@
         if (e.tip === "kviz") {
           const lj = legjobb(e.id);
           h += `<div class="ci-item ${e.id === aktivKid ? "current" : ""}"><a href="#/kviz/${e.id}"><span class="ci-dot ${lj !== null && lj >= 0.6 ? "done" : ""}"></span>${esc(K.kvizek[e.id].cim)}</a></div>`;
+        } else if (e.tip === "adatbazis") {
+          h += `<div class="ci-item ${aktivKid === "kerdesbank" ? "current" : ""}"><a href="${e.href}"><span class="ci-dot"></span>${esc(e.cim)}</a></div>`;
         } else {
           h += `<div class="ci-item"><a href="${e.href}" target="_blank" rel="noopener"><span class="ci-dot"></span>${esc(e.cim)}</a></div>`;
         }
@@ -280,6 +315,8 @@
             : `<span class="badge ${lj >= 0.6 ? "badge-success" : "badge-info"}">Legjobb: ${fmt(lj * 100, 0)}%</span>`;
           h += `<div class="activity"><span class="activityiconcontainer small quiz">${IKON.kviz}</span><div><a class="act-name" href="#/kviz/${e.id}">${esc(kv.cim)}</a>
             <div class="act-desc">${esc(kv.leiras || "")} · ${e.id === "hibaim" ? `${db} hibás kérdés vár` : `${db} kérdés`}</div></div><div class="act-right">${jobb}</div></div>`;
+        } else if (e.tip === "adatbazis") {
+          h += `<div class="activity"><span class="activityiconcontainer small data">${IKON.adatbazis}</span><div><a class="act-name" href="${e.href}">${esc(e.cim)}</a><div class="act-desc">${esc(e.leiras || "")} · ${MINDEN_QID.length} kérdés</div></div></div>`;
         } else {
           h += `<div class="activity"><span class="activityiconcontainer small file">${IKON.fajl}</span><div><a class="act-name" href="${e.href}" target="_blank" rel="noopener">${esc(e.cim)}</a><div class="act-desc">${esc(e.leiras || "")}</div></div></div>`;
         }
@@ -465,6 +502,86 @@
     app.innerHTML = h;
   }
 
+  // ------------------------------------------------------------------ kérdésbank (adatbázis)
+  const ekezetNelkul = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const KERESO = {};
+  function keresoSzoveg(qid) {
+    if (!(qid in KERESO)) {
+      const q = BANK[qid];
+      const reszek = [q.q, (q.o || []).join(" "), q.fb || "", (q.r || []).flat().join(" "), (q.x || []).join(" "),
+        (q.p || []).map((r) => [(r.o || []).join(" "), Array.isArray(r.a) ? r.a.join(" ") : ""].join(" ")).join(" ")];
+      const d = document.createElement("div");
+      d.innerHTML = reszek.join(" ");
+      KERESO[qid] = ekezetNelkul(d.textContent);
+    }
+    return KERESO[qid];
+  }
+  let SZURO = (() => { try { return JSON.parse(sessionStorage.getItem("bankSzuro")) || null; } catch (e) { return null; } })() ||
+    { kat: "", tip: "", q: "", hiba: false, jel: false };
+  const szuroMent = () => { try { sessionStorage.setItem("bankSzuro", JSON.stringify(SZURO)); } catch (e) { /* */ } };
+
+  function bankSzurt() {
+    const kulcsok = ekezetNelkul(SZURO.q).split(/\s+/).filter(Boolean);
+    const jel = T.bankJelolt || {};
+    return MINDEN_QID.filter((id) => (!SZURO.kat || qKat(id) === SZURO.kat) && (!SZURO.tip || BANK[id].t === SZURO.tip) &&
+      (!SZURO.hiba || (T.kerdesStat[id] && T.kerdesStat[id].utolso < 0.999)) && (!SZURO.jel || jel[id]) &&
+      kulcsok.every((k) => keresoSzoveg(id).includes(k)));
+  }
+
+  function bankFiok() {
+    let h = `<h5>Kategóriák</h5><div class="courseindex">`;
+    h += `<div class="ci-item ${!SZURO.kat ? "current" : ""}"><a href="#/kerdesbank" data-act="bank-kat" data-kat=""><span class="ci-dot"></span>Összes kérdés <span class="ci-db">${MINDEN_QID.length}</span></a></div>`;
+    for (const [kulcs, lista] of Object.entries(BANK_LISTA)) {
+      h += `<div class="ci-item ${SZURO.kat === kulcs ? "current" : ""}"><a href="#/kerdesbank" data-act="bank-kat" data-kat="${kulcs}"><span class="ci-dot"></span>${esc(BANK_CIM[kulcs] || kulcs)} <span class="ci-db">${lista.length}</span></a></div>`;
+    }
+    return h + `</div>`;
+  }
+
+  function oldalKerdesbank() {
+    drawer.innerHTML = bankFiok();
+    let h = morzsa([["Kezdőlap", "#/"], [K.rovid, "#/"], ["Adatbázis"]]) + fejlec("kerdesbank");
+    h += `<div class="activity-header"><span class="activityiconcontainer data">${IKON.adatbazis}</span><div><div class="modtype">Adatbázis</div><h1>Kérdésbank</h1>
+      <div class="muted">Az összes kérdés egy helyen, teszt indítása nélkül. Bármelyiket kipróbálhatod (Ellenőrzés), vagy megnézheted a megoldását és a magyarázatát.</div></div></div>`;
+    const katOpc = `<option value="">Összes kategória</option>` + Object.entries(BANK_LISTA).map(([k, l]) =>
+      `<option value="${k}"${SZURO.kat === k ? " selected" : ""}>${esc(BANK_CIM[k] || k)} (${l.length})</option>`).join("");
+    const tipOpc = `<option value="">Összes típus</option>` + Object.entries(TIPUS_NEV).map(([k, n]) =>
+      `<option value="${k}"${SZURO.tip === k ? " selected" : ""}>${n}</option>`).join("");
+    h += `<form class="bank-filter" onsubmit="return false">
+        <label>Kategória<select id="bf-kat">${katOpc}</select></label>
+        <label>Típus<select id="bf-tip">${tipOpc}</select></label>
+        <label class="grow">Keresés<input type="search" id="bf-q" value="${esc(SZURO.q)}" placeholder="pl. WordNet, TMX, softmax, horgony…" autocomplete="off"></label>
+        <div class="checks"><label class="chk"><input type="checkbox" id="bf-hiba"${SZURO.hiba ? " checked" : ""}> Csak a hibásan megválaszoltak</label>
+        <label class="chk"><input type="checkbox" id="bf-jel"${SZURO.jel ? " checked" : ""}> Csak a megjelöltek</label></div>
+      </form>
+      <div class="bank-toolbar"><span id="bank-db"></span><span class="spacer"></span>
+        <button class="btn btn-secondary btn-sm" data-act="mind-felfed">Minden megoldás mutatása</button>
+        <button class="btn btn-secondary btn-sm" data-act="mind-elrejt">Megoldások elrejtése</button></div>
+      <div id="bank-lista"></div>`;
+    app.innerHTML = h;
+    const frissit = () => { szuroMent(); bankListaRajzol(); drawer.innerHTML = bankFiok(); };
+    document.getElementById("bf-kat").addEventListener("change", (e) => { SZURO.kat = e.target.value; frissit(); });
+    document.getElementById("bf-tip").addEventListener("change", (e) => { SZURO.tip = e.target.value; frissit(); });
+    document.getElementById("bf-hiba").addEventListener("change", (e) => { SZURO.hiba = e.target.checked; frissit(); });
+    document.getElementById("bf-jel").addEventListener("change", (e) => { SZURO.jel = e.target.checked; frissit(); });
+    let kesl = null;
+    document.getElementById("bf-q").addEventListener("input", (e) => { clearTimeout(kesl); kesl = setTimeout(() => { SZURO.q = e.target.value; frissit(); }, 200); });
+    bankListaRajzol();
+  }
+
+  function bankListaRajzol() {
+    const hova = document.getElementById("bank-lista");
+    if (!hova) return;
+    const lista = bankSzurt();
+    document.getElementById("bank-db").textContent = `${lista.length} kérdés` + (lista.length !== MINDEN_QID.length ? ` (összesen ${MINDEN_QID.length})` : "");
+    if (!lista.length) { hova.innerHTML = `<div class="alert alert-info">Nincs a szűrésnek megfelelő kérdés.</div>`; return; }
+    hova.innerHTML = lista.map((qid, i) => kerdesHTML("__bank", ELONEZET, qid, i + 1, "elonezet")).join("");
+  }
+
+  function bankKerdesUjra(que, qid) {
+    const sorszam = Number(que.id.replace("kerdes-", ""));
+    que.outerHTML = kerdesHTML("__bank", ELONEZET, qid, sorszam, "elonezet");
+  }
+
   // ------------------------------------------------------------------ modális ablak
   function megerosit(cim, szoveg, gomb, cb) {
     modalRoot.innerHTML = `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true"><div class="modal-header">${esc(cim)}</div>
@@ -478,6 +595,9 @@
 
   // ------------------------------------------------------------------ események
   function aktProba() { const m = location.hash.match(/^#\/(proba|osszegzes)\/([^/]+)/); return m ? [m[2], folyamatban(m[2])] : [null, null]; }
+  const bankOldal = () => /^#\/kerdesbank/.test(location.hash);
+  // a válaszok tárolója: a kérdésbankban az előnézet, egyébként a folyamatban lévő próbálkozás
+  function aktTarolo() { if (bankOldal()) return ["__bank", ELONEZET]; return aktProba(); }
   function navFrissit() {
     const [kid, p] = aktProba();
     if (!p) return;
@@ -493,8 +613,8 @@
     const el = e.target;
     const qid = el.getAttribute && el.getAttribute("data-qid");
     if (!qid) return;
-    const [kid, p] = aktProba();
-    if (!p || p.ellenorizve[qid]) return;
+    const [, p] = aktTarolo();
+    if (!p || p.ellenorizve[qid] || (p.felfedve && p.felfedve[qid])) return;
     const q = BANK[qid];
     if (q.t === "mc") {
       const opt = Number(el.getAttribute("data-opt"));
@@ -526,12 +646,48 @@
       if (act === "szekcio") { a.closest(".course-section").classList.toggle("collapsed"); return; }
       if (act === "ellenoriz") {
         e.preventDefault();
-        const [kid, p] = aktProba(); const qid = a.getAttribute("data-qid");
+        const [kid, p] = aktTarolo(); const qid = a.getAttribute("data-qid");
         if (!p) return;
-        p.ellenorizve[qid] = true; ment();
-        const que = a.closest(".que"); const sorszam = Number(que.id.replace("kerdes-", ""));
+        p.ellenorizve[qid] = true;
+        const que = a.closest(".que");
+        if (p === ELONEZET) { bankKerdesUjra(que, qid); return; }
+        ment();
+        const sorszam = Number(que.id.replace("kerdes-", ""));
         que.outerHTML = kerdesHTML(kid, p, qid, sorszam, "proba");
         navFrissit();
+        return;
+      }
+      if (act === "felfed" || act === "ujra") {
+        e.preventDefault();
+        const qid = a.getAttribute("data-qid");
+        if (act === "felfed") ELONEZET.felfedve[qid] = true;
+        else { delete ELONEZET.felfedve[qid]; delete ELONEZET.ellenorizve[qid]; delete ELONEZET.valasz[qid]; }
+        bankKerdesUjra(a.closest(".que"), qid);
+        return;
+      }
+      if (act === "mind-felfed" || act === "mind-elrejt") {
+        if (act === "mind-felfed") bankSzurt().forEach((qid) => { ELONEZET.felfedve[qid] = true; });
+        else { ELONEZET.felfedve = {}; ELONEZET.ellenorizve = {}; ELONEZET.valasz = {}; }
+        bankListaRajzol();
+        return;
+      }
+      if (act === "bank-kat") {
+        e.preventDefault();
+        SZURO.kat = a.getAttribute("data-kat");
+        szuroMent();
+        if (!bankOldal()) { location.hash = "#/kerdesbank"; return; }
+        const sel = document.getElementById("bf-kat"); if (sel) sel.value = SZURO.kat;
+        drawer.innerHTML = bankFiok(); bankListaRajzol(); window.scrollTo(0, 0);
+        return;
+      }
+      if (act === "zaszlo" && bankOldal()) {
+        e.preventDefault();
+        const qid = a.getAttribute("data-qid");
+        const jel = ELONEZET.jelolt;
+        if (jel[qid]) delete jel[qid]; else jel[qid] = true;
+        ment();
+        a.closest(".questionflag").classList.toggle("flagged", !!jel[qid]);
+        a.querySelector("span").textContent = jel[qid] ? "Megjelölés eltávolítása" : "Kérdés megjelölése";
         return;
       }
       if (act === "zaszlo") {
@@ -589,6 +745,7 @@
       case "osszegzes": oldalOsszegzes(r[1]); break;
       case "attekintes": oldalAttekintes(r[1], r[2]); break;
       case "eredmenyek": oldalEredmenyek(); break;
+      case "kerdesbank": oldalKerdesbank(); break;
       default: oldalKurzus();
     }
     const n = sessionStorage.getItem("ugras");
