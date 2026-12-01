@@ -1,6 +1,9 @@
 # Nyelvtechnológia alapjai – ZH2 gyakorló (Moodle-stílusú kvízoldal)
 
+**Élő oldal:** https://roligreiner.github.io/nytech-gyakorlo/
+
 Statikus weboldal, build lépés és szerver nélkül. A böngészőben fut, az eredményeket a `localStorage` tárolja.
+Világos és sötét téma: a jobb felső gombbal váltható; alapból a rendszer beállítását követi, a választást megjegyzi.
 
 ## Kipróbálás a saját gépen
 Nyisd meg az `index.html`-t böngészőben (dupla kattintás), vagy indíts egy helyi szervert:
@@ -29,7 +32,7 @@ gh api -X POST repos/{owner}/nytech-gyakorlo/pages -f "source[branch]=main" -f "
 | Fájl | Tartalom |
 |---|---|
 | `index.html` | az oldal váza |
-| `assets/moodle.css` | Moodle 4 (Boost) hangulatú stílus |
+| `assets/moodle.css` | Moodle 4 (Boost) hangulatú stílus, világos és sötét téma (CSS-változók) |
 | `assets/app.js` | kvízmotor: oldalak, javítás, kvíznavigáció, időzítő, áttekintés |
 | `data/kurzus.js` | szekciók és kvízbeállítások (kérdésszám, időkorlát, visszajelzés módja) |
 | `data/moodle.js` | a Moodle-exportból generált kérdések (`../forras/moodle2kviz.py`) |
