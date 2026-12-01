@@ -5,7 +5,8 @@
   const K = window.KURZUS;
   const TAROLO_KULCS = "nytech-zh2-gyakorlo-v1";
   const app = document.getElementById("app");
-  const drawer = document.getElementById("drawer");
+  const drawer = document.getElementById("blokk-tartalom");   // jobb oldali blokkfiók (tesztnavigáció, kategóriák)
+  const balFiok = document.getElementById("kurzusmutato");    // bal oldali kurzusmutató
   const modalRoot = document.getElementById("modal-root");
 
   // ------------------------------------------------------------------ segédfüggvények
@@ -21,8 +22,9 @@
   const IKON = {
     kviz: '<svg viewBox="0 0 24 24"><path d="M9 3h6v2h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3V3zm1 2v1h4V5h-4zM8.3 12.3l1.4-1.4 1.3 1.3 3.3-3.3 1.4 1.4L11 15l-2.7-2.7zM8 17h8v1.5H8V17z"/></svg>',
     fajl: '<svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm7 1.5V8h4.5L13 3.5zM8 12h8v1.5H8V12zm0 3h8v1.5H8V15zm0 3h5v1.5H8V18z"/></svg>',
-    pipa: '<svg viewBox="0 0 16 16" class="text-success"><path d="M6.2 11.6 2.6 8l1.1-1.1 2.5 2.5 6.1-6.1 1.1 1.1z"/></svg>',
-    x: '<svg viewBox="0 0 16 16" class="text-danger"><path d="M4.2 3.1 8 6.9l3.8-3.8 1.1 1.1L9.1 8l3.8 3.8-1.1 1.1L8 9.1l-3.8 3.8-1.1-1.1L6.9 8 3.1 4.2z"/></svg>',
+    pipa: '<svg viewBox="0 0 16 16" class="text-success"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 8.2l2 2 4-4.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    x: '<svg viewBox="0 0 16 16" class="text-danger"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    kvizVonal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="19" height="18" rx="2"/><path d="M6 8h6M6 12h6M6 16h6M15.2 8l1.3 1.3 2.3-2.4M15.2 12.2l1.3 1.3 2.3-2.4M15.2 16.4l1.3 1.3 2.3-2.4"/></svg>',
     reszben: '<svg viewBox="0 0 16 16" class="text-warning"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg>',
     zaszlo: '<svg viewBox="0 0 16 16"><path d="M3 1.5v13.5h1.5V9.5h8l-1.8-3 1.8-3h-8V1.5z"/></svg>',
     adatbazis: '<svg viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 3.4 4 5.2v13.6C4 20.6 7.6 22 12 22s8-1.4 8-3.2V5.2C20 3.4 16.4 2 12 2zm0 1.8c3.6 0 6.2 1 6.2 1.4S15.6 6.6 12 6.6 5.8 5.6 5.8 5.2 8.4 3.8 12 3.8zM5.8 7.6c1.5.8 3.7 1.2 6.2 1.2s4.7-.4 6.2-1.2v3.6c0 .5-2.6 1.6-6.2 1.6s-6.2-1.1-6.2-1.6V7.6zm0 6c1.5.8 3.7 1.2 6.2 1.2s4.7-.4 6.2-1.2v5.2c0 .5-2.6 1.4-6.2 1.4s-6.2-.9-6.2-1.4v-5.2z"/></svg>',
@@ -186,7 +188,7 @@
         else if (elonezet && mutat && q.c.includes(oi)) { cls = "correct"; ik = visszaIkon(1); }
         const id = `${nev}_${oi}`;
         torzs += `<div class="r${pos % 2} ${cls}"><input type="${tobb ? "checkbox" : "radio"}" id="${id}" name="${nev}" data-qid="${qid}" data-opt="${oi}"${be ? " checked" : ""}${dis}>` +
-          `<label for="${id}"><span class="answernumber">${betu(pos)}</span>${q.o[oi]}</label>${ik}</div>`;
+          `<label for="${id}"><span class="answernumber">${betu(pos)}</span>${q.o[oi]}${ik}</label></div>`;
       });
       torzs += `</div></div>`;
     } else if (q.t === "tf") {
@@ -197,7 +199,7 @@
         if (mutat && be) { cls = ert === q.c ? "correct" : "incorrect"; ik = visszaIkon(ert === q.c ? 1 : 0); }
         else if (elonezet && mutat && ert === q.c) { cls = "correct"; ik = visszaIkon(1); }
         const id = `${nev}_${pos}`;
-        torzs += `<div class="r${pos} ${cls}"><input type="radio" id="${id}" name="${nev}" data-qid="${qid}" data-tf="${ert}"${be ? " checked" : ""}${dis}><label for="${id}">${cim}</label>${ik}</div>`;
+        torzs += `<div class="r${pos} ${cls}"><input type="radio" id="${id}" name="${nev}" data-qid="${qid}" data-tf="${ert}"${be ? " checked" : ""}${dis}><label for="${id}">${cim}${ik}</label></div>`;
       });
       torzs += `</div></div>`;
     } else if (q.t === "match") {
@@ -256,15 +258,15 @@
     let kimenet = "";
     if (mutat) {
       const spec = !valaszolt ? (felfed ? "A helyes megoldás:" : "Nem adott választ.") : frac >= 0.999 ? "A válasz helyes." : frac <= 0.001 ? "A válasz helytelen." : "A válasz részben helyes.";
-      kimenet = `<div class="outcome"><div class="feedback"><div class="specificfeedback">${spec}</div>` +
+      kimenet = `<div class="outcome"><div class="feedback">` + (felfed && !valaszolt ? `<div class="specificfeedback">${spec}</div>` : "") +
         (q.fb ? `<div class="generalfeedback">${q.fb}</div>` : "") +
         `<div class="rightanswer">${esc(helyesValaszSzoveg(qid))}</div></div></div>`;
     }
 
     const jelolt = !!(p.jelolt && p.jelolt[qid]);
     return `<div class="que ${tipusOszt} ${kviz.viselkedes === "azonnali" ? "immediatefeedback" : "deferredfeedback"} ${allOszt}${elonezet ? " elonezet" : ""}" id="kerdes-${sorszam}" data-qid="${qid}">
-      <div class="info"><h3 class="no">Kérdés <span class="qno">${sorszam}</span></h3><div class="state">${allapot}</div><div class="grade">${pontSz}</div>
-        <div class="questionflag ${jelolt ? "flagged" : ""}"><a href="#" data-act="zaszlo" data-qid="${qid}">${IKON.zaszlo}<span>${jelolt ? "Megjelölés eltávolítása" : "Kérdés megjelölése"}</span></a></div></div>
+      <div class="info"><h3 class="no"><span class="qno">${sorszam}</span> kérdés</h3><div class="state">${allapot}</div><div class="grade">${pontSz}</div>
+        <div class="questionflag ${jelolt ? "flagged" : ""}"><a href="#" data-act="zaszlo" data-qid="${qid}">${IKON.zaszlo}<span>${jelolt ? "Megjelölés eltávolítása" : "A kérdés megjelölése"}</span></a></div></div>
       <div class="content"><div class="formulation clearfix"><div class="qtext">${szoveg}</div>${torzs}${ellenorzesGomb}</div>${kimenet}</div></div>`;
   }
 
@@ -272,7 +274,7 @@
   const morzsa = (elemek) => `<nav class="breadcrumb">` + elemek.map(([c, h]) => (h ? `<a href="${h}">${esc(c)}</a>` : `<span>${esc(c)}</span>`)).join('<span class="sep">/</span>') + `</nav>`;
   const fejlec = (aktiv) => `<div class="page-header"><h1>${esc(K.cim)}</h1></div>
     <nav class="secondary-nav"><a href="#/" class="${aktiv === "kurzus" ? "active" : ""}">Kurzus</a><a href="#/kerdesbank" class="${aktiv === "kerdesbank" ? "active" : ""}">Adatbázis</a><a href="#/eredmenyek" class="${aktiv === "eredmenyek" ? "active" : ""}">Eredményeim</a><a href="#/kviz/hibaim" class="${aktiv === "hibaim" ? "active" : ""}">Hibáim gyakorlása</a></nav>`;
-  const tevekenysegFej = (kid, alcim) => `<div class="activity-header"><span class="activityiconcontainer quiz">${IKON.kviz}</span><div><div class="modtype">Kvíz</div><h1>${esc(K.kvizek[kid].cim)}</h1>${alcim ? `<div class="muted">${alcim}</div>` : ""}</div></div>`;
+  const tevekenysegFej = (kid, alcim) => `<div class="activity-header"><span class="activity-icon">${IKON.kvizVonal}</span><div><h1>${esc(K.kvizek[kid].cim)}</h1>${alcim ? `<div class="muted">${alcim}</div>` : ""}</div></div>`;
 
   function legjobb(kid) {
     const kesz = probak(kid).filter((p) => p.allapot === "befejezve");
@@ -299,8 +301,15 @@
     return h + `</div>`;
   }
 
+  // bal: kurzusmutató (mindig), jobb: blokkok (csak ahol van mit mutatni)
+  function fiokok(aktivKid, jobbHtml) {
+    balFiok.innerHTML = kurzusIndex(aktivKid);
+    drawer.innerHTML = jobbHtml || "";
+    document.body.classList.toggle("van-blokk", !!jobbHtml);
+  }
+
   function oldalKurzus() {
-    drawer.innerHTML = kurzusIndex(null);
+    fiokok(null, null);
     let h = morzsa([["Kezdőlap", "#/"], [K.rovid]]) + fejlec("kurzus");
     K.szekciok.forEach((sz, si) => {
       h += `<div class="course-section" data-sec="${si}"><h3 data-act="szekcio"><span class="chev">▼</span>${esc(sz.cim)}</h3><div class="section-body">`;
@@ -330,7 +339,7 @@
   function oldalKviz(kid) {
     const kv = K.kvizek[kid];
     if (!kv) return oldalKurzus();
-    drawer.innerHTML = kurzusIndex(kid);
+    fiokok(kid, null);
     const lista = probak(kid);
     const fut = folyamatban(kid);
     const db = kid === "hibaim" ? forrasQidk(kv).length : kv.darab || forrasQidk(kv).length;
@@ -371,31 +380,55 @@
     let o = Math.min(Math.max(0, (oldalSz ?? p.oldal ?? 0)), oldalak - 1);
     p.oldal = o; ment();
 
-    drawer.innerHTML = navBlokk(kid, p, "proba", o);
+    fiokok(kid, navBlokk(kid, p, "proba", o));
     let h = morzsa([["Kezdőlap", "#/"], [K.rovid, "#/"], [kv.cim, `#/kviz/${kid}`], [`${p.no}. próbálkozás`]]) + tevekenysegFej(kid);
-    h += `<div class="mobile-nav">${navBlokk(kid, p, "proba", o)}</div>`;
     const tol = o * per;
-    p.qidk.slice(tol, tol + per).forEach((qid, i) => { h += kerdesHTML(kid, p, qid, tol + i + 1, "proba"); });
-    h += `<div class="submitbtns">${o > 0 ? `<a class="btn btn-secondary" href="#/proba/${kid}/${o - 1}">Előző oldal</a>` : ""}` +
-      (o < oldalak - 1 ? `<a class="btn btn-primary right" href="#/proba/${kid}/${o + 1}">Következő oldal</a>` : `<a class="btn btn-primary right" href="#/osszegzes/${kid}">Próbálkozás befejezése...</a>`) + `</div>`;
+    p.qidk.slice(tol, tol + per).forEach((qid, i) => { h += szakaszFej(kid, p, tol + i) + kerdesHTML(kid, p, qid, tol + i + 1, "proba"); });
+    h += `<div class="submitbtns">${o > 0 ? `<a class="navlink" href="#/proba/${kid}/${o - 1}">${NYIL_BAL} Előző oldal</a>` : ""}` +
+      (o < oldalak - 1 ? `<a class="navlink right" href="#/proba/${kid}/${o + 1}">Következő oldal ${NYIL_JOBB}</a>` : `<a class="navlink right" href="#/osszegzes/${kid}">Próbálkozás befejezése... ${NYIL_JOBB}</a>`) + `</div>`;
     app.innerHTML = h;
     idozitoIndit(kid, p);
   }
 
+  const NYIL_BAL = '<svg class="nyil" viewBox="0 0 10 12"><path d="M9 0v12L0 6z"/></svg>';
+  const NYIL_JOBB = '<svg class="nyil" viewBox="0 0 10 12"><path d="M1 0v12l9-6z"/></svg>';
+  // a teszt szakaszai (csak ha a kérdések sorrendje kötött): index → szakaszcím
+  function szakaszok(kid, p) {
+    const kv = K.kvizek[kid], ki = {};
+    if (!kv || !kv.szakaszok || kv.kever) return ki;
+    for (const sz of kv.szakaszok) if (sz.tol - 1 < p.qidk.length) ki[sz.tol - 1] = sz.cim;
+    return ki;
+  }
+  const szakaszFej = (kid, p, i) => { const c = szakaszok(kid, p)[i]; return c ? `<h2 class="szakaszcim">${esc(c)}</h2>` : ""; };
+
   function navBlokk(kid, p, mod, aktOldal) {
     const kv = K.kvizek[kid];
     const per = kv.oldalankent || 5;
-    let h = `<section class="block quiznav"><h5>Kvíznavigáció</h5><div class="qn_buttons">`;
+    const szak = szakaszok(kid, p);
+    let h = `<section class="block quiznav"><h5>Tesztnavigáció</h5>`;
+    let nyitott = false;
     p.qidk.forEach((qid, i) => {
+      if (szak[i] !== undefined || i === 0) {
+        if (nyitott) h += `</div>`;
+        if (szak[i]) h += `<h3 class="qn-szakasz">${esc(szak[i])}</h3>`;
+        h += `<div class="qn_buttons">`; nyitott = true;
+      }
       const v = p.valasz[qid];
       const mutat = mod === "attekintes" || p.ellenorizve[qid];
-      let cls = megvalaszolt(qid, v) ? "answersaved" : "";
-      if (mutat) cls = megvalaszolt(qid, v) ? allapotOsztaly(pontoz(qid, v)) : "incorrect";
+      const valaszolt = megvalaszolt(qid, v);
+      let cls = valaszolt ? "answersaved" : "notyetanswered", ik = "";
+      if (mutat) {
+        const fr = pontoz(qid, v);
+        cls = valaszolt ? allapotOsztaly(fr) : "notanswered";
+        ik = valaszolt ? (fr >= 0.999 ? IKON.pipa : fr <= 0.001 ? IKON.x : IKON.reszben) : IKON.x;
+      }
       const oldal = Math.floor(i / per);
       const href = mod === "proba" ? `#/proba/${kid}/${oldal}` : `#/attekintes/${kid}/${p.no}`;
-      h += `<a class="qnbutton ${cls} ${mod === "proba" && oldal === aktOldal ? "thispage" : ""} ${p.jelolt[qid] ? "flagged" : ""}" href="${href}" data-ugras="${i + 1}" title="Kérdés ${i + 1}">${i + 1}<span class="trafficlight"></span></a>`;
+      h += `<a class="qnbutton ${cls} ${mod === "proba" && oldal === aktOldal ? "thispage" : ""} ${p.jelolt[qid] ? "flagged" : ""}" href="${href}" data-ugras="${i + 1}" title="${i + 1}. kérdés">` +
+        `<span class="qn-szam">${i + 1}.</span><span class="trafficlight">${ik}</span></a>`;
     });
-    h += `</div><div class="othernav">`;
+    if (nyitott) h += `</div>`;
+    h += `<div class="othernav">`;
     if (mod === "proba") h += `<a href="#/osszegzes/${kid}">Próbálkozás befejezése...</a>`;
     else h += `<a href="#/kviz/${kid}">Áttekintés befejezése</a>`;
     h += `</div>`;
@@ -423,7 +456,7 @@
     const kv = K.kvizek[kid];
     const p = folyamatban(kid);
     if (!p) { location.hash = `#/kviz/${kid}`; return; }
-    drawer.innerHTML = navBlokk(kid, p, "proba", -1);
+    fiokok(kid, navBlokk(kid, p, "proba", -1));
     const per = kv.oldalankent || 5;
     let h = morzsa([["Kezdőlap", "#/"], [K.rovid, "#/"], [kv.cim, `#/kviz/${kid}`], ["Próbálkozás összegzése"]]) + tevekenysegFej(kid, "Próbálkozás összegzése");
     h += `<table class="generaltable"><thead><tr><th>Kérdés</th><th>Állapot</th></tr></thead><tbody>`;
@@ -463,7 +496,7 @@
     const kv = K.kvizek[kid];
     const p = probak(kid).find((x) => x.no === Number(no));
     if (!p || p.allapot !== "befejezve") { location.hash = `#/kviz/${kid}`; return; }
-    drawer.innerHTML = navBlokk(kid, p, "attekintes", -1);
+    fiokok(kid, navBlokk(kid, p, "attekintes", -1));
     const max = p.qidk.length;
     const szazalek = (100 * p.osszpont) / max;
     let h = morzsa([["Kezdőlap", "#/"], [K.rovid, "#/"], [kv.cim, `#/kviz/${kid}`], [`${p.no}. próbálkozás áttekintése`]]) + tevekenysegFej(kid);
@@ -476,14 +509,13 @@
       <tr><th>Osztályzat</th><td><b>${fmt((10 * p.osszpont) / max)}</b> a maximum 10,00-ből (<b>${fmt(szazalek, 0)}</b>%)</td></tr>
       <tr><th>Visszajelzés</th><td>${szazalek >= 85 ? "Kiváló! Ez az anyag megy." : szazalek >= 60 ? "Jó eredmény – a hibás kérdéseket nézd át a „Hibáim gyakorlása” részben." : szazalek >= 50 ? "Éppen elérted az 50%-ot. Érdemes még gyakorolni." : "Ez még kevés. Olvasd át az összefoglalót, és próbáld újra!"}</td></tr>
     </tbody></table>`;
-    h += `<div class="mobile-nav">${navBlokk(kid, p, "attekintes", -1)}</div>`;
-    p.qidk.forEach((qid, i) => { h += kerdesHTML(kid, p, qid, i + 1, "attekintes"); });
-    h += `<div class="submitbtns"><a class="btn btn-primary right" href="#/kviz/${kid}">Áttekintés befejezése</a></div>`;
+    p.qidk.forEach((qid, i) => { h += szakaszFej(kid, p, i) + kerdesHTML(kid, p, qid, i + 1, "attekintes"); });
+    h += `<div class="submitbtns"><a class="navlink right" href="#/kviz/${kid}">Áttekintés befejezése ${NYIL_JOBB}</a></div>`;
     app.innerHTML = h;
   }
 
   function oldalEredmenyek() {
-    drawer.innerHTML = kurzusIndex(null);
+    fiokok(null, null);
     let h = morzsa([["Kezdőlap", "#/"], [K.rovid, "#/"], ["Eredményeim"]]) + fejlec("eredmenyek");
     h += `<table class="generaltable"><thead><tr><th>Kvíz</th><th>Próbálkozások</th><th>Legjobb</th><th>Utolsó</th></tr></thead><tbody>`;
     let osszJo = 0, osszRossz = 0;
@@ -529,16 +561,16 @@
   }
 
   function bankFiok() {
-    let h = `<h5>Kategóriák</h5><div class="courseindex">`;
+    let h = `<section class="block"><h5>Kategóriák</h5><div class="courseindex">`;
     h += `<div class="ci-item ${!SZURO.kat ? "current" : ""}"><a href="#/kerdesbank" data-act="bank-kat" data-kat=""><span class="ci-dot"></span>Összes kérdés <span class="ci-db">${MINDEN_QID.length}</span></a></div>`;
     for (const [kulcs, lista] of Object.entries(BANK_LISTA)) {
       h += `<div class="ci-item ${SZURO.kat === kulcs ? "current" : ""}"><a href="#/kerdesbank" data-act="bank-kat" data-kat="${kulcs}"><span class="ci-dot"></span>${esc(BANK_CIM[kulcs] || kulcs)} <span class="ci-db">${lista.length}</span></a></div>`;
     }
-    return h + `</div>`;
+    return h + `</div></section>`;
   }
 
   function oldalKerdesbank() {
-    drawer.innerHTML = bankFiok();
+    fiokok("kerdesbank", bankFiok());
     let h = morzsa([["Kezdőlap", "#/"], [K.rovid, "#/"], ["Adatbázis"]]) + fejlec("kerdesbank");
     h += `<div class="activity-header"><span class="activityiconcontainer data">${IKON.adatbazis}</span><div><div class="modtype">Adatbázis</div><h1>Kérdésbank</h1>
       <div class="muted">Az összes kérdés egy helyen, teszt indítása nélkül. Bármelyiket kipróbálhatod (Ellenőrzés), vagy megnézheted a megoldását és a magyarázatát.</div></div></div>`;
@@ -604,8 +636,6 @@
     const m = location.hash.match(/^#\/proba\/[^/]+\/(\d+)/);
     const o = m ? Number(m[1]) : p.oldal || 0;
     drawer.innerHTML = navBlokk(kid, p, "proba", o);
-    const mob = app.querySelector(".mobile-nav");
-    if (mob) mob.innerHTML = navBlokk(kid, p, "proba", o);
     if (K.kvizek[kid].idokorlat) idozitoIndit(kid, p);
   }
 
@@ -643,6 +673,12 @@
     const a = e.target.closest("[data-act]");
     if (a) {
       const act = a.getAttribute("data-act");
+      if (act === "bal-nyit" || act === "bal-zar" || act === "jobb-nyit" || act === "jobb-zar") {
+        const oldal = act.startsWith("bal") ? "bal" : "jobb", nyit = act.endsWith("nyit");
+        document.body.classList.toggle(oldal + "-nyitva", nyit);
+        if (!keskeny()) { try { localStorage.setItem("nytech-fiok-" + oldal, nyit ? "1" : "0"); } catch (err) { /* */ } }
+        return;
+      }
       if (act === "szekcio") { a.closest(".course-section").classList.toggle("collapsed"); return; }
       if (act === "ellenoriz") {
         e.preventDefault();
@@ -687,7 +723,7 @@
         if (jel[qid]) delete jel[qid]; else jel[qid] = true;
         ment();
         a.closest(".questionflag").classList.toggle("flagged", !!jel[qid]);
-        a.querySelector("span").textContent = jel[qid] ? "Megjelölés eltávolítása" : "Kérdés megjelölése";
+        a.querySelector("span").textContent = jel[qid] ? "Megjelölés eltávolítása" : "A kérdés megjelölése";
         return;
       }
       if (act === "zaszlo") {
@@ -701,7 +737,7 @@
         p.jelolt[qid] = !p.jelolt[qid]; ment();
         const fl = a.closest(".questionflag");
         fl.classList.toggle("flagged", p.jelolt[qid]);
-        a.querySelector("span").textContent = p.jelolt[qid] ? "Megjelölés eltávolítása" : "Kérdés megjelölése";
+        a.querySelector("span").textContent = p.jelolt[qid] ? "Megjelölés eltávolítása" : "A kérdés megjelölése";
         if (m[1] === "proba") navFrissit(); else { drawer.innerHTML = navBlokk(kid, p, "attekintes", -1); }
         return;
       }
@@ -736,6 +772,7 @@
   // ------------------------------------------------------------------ útválasztás
   function route() {
     clearInterval(idozito);
+    if (keskeny()) document.body.classList.remove("bal-nyitva", "jobb-nyitva");   // mobilon navigáláskor bezárjuk a fiókokat
     modalRoot.innerHTML = "";
     const r = location.hash.replace(/^#\/?/, "").split("/");
     document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", (r[0] || "kurzus") === a.getAttribute("data-nav") || (a.getAttribute("data-nav") === "kurzus" && ["", "kviz", "proba", "osszegzes", "attekintes"].includes(r[0]))));
@@ -753,7 +790,17 @@
     const el = n && document.getElementById("kerdes-" + n);
     if (el) el.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0);
   }
+  // fiókok kezdőállapota: széles kijelzőn a mentett beállítás (alapból: kurzusmutató zárva, blokkok nyitva), keskenyen zárva
+  function keskeny() { return window.matchMedia && matchMedia("(max-width: 900px)").matches; }
+  (function () {
+    let bal = "0", jobb = "1";
+    try { bal = localStorage.getItem("nytech-fiok-bal") ?? "0"; jobb = localStorage.getItem("nytech-fiok-jobb") ?? "1"; } catch (e) { /* */ }
+    document.body.classList.add("animacio-nelkul");   // betöltéskor ne ússzanak be a fiókok
+    document.body.classList.toggle("bal-nyitva", !keskeny() && bal === "1");
+    document.body.classList.toggle("jobb-nyitva", !keskeny() && jobb === "1");
+  })();
   window.__kviz = { BANK, pontoz, megvalaszolt, szam, helyesValaszSzoveg };
   window.addEventListener("hashchange", route);
   route();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("animacio-nelkul")));
 })();

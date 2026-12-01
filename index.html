@@ -31,9 +31,21 @@
     </div>
   </nav>
   <div class="page">
-    <aside class="drawer" id="drawer"></aside>
+    <aside class="drawer drawer-left" id="drawer-bal" aria-label="Kurzusmutató">
+      <div class="drawerheader"><span class="drawer-cim">Kurzusmutató</span>
+        <button class="drawer-close" type="button" data-act="bal-zar" title="Kurzusmutató bezárása" aria-label="Kurzusmutató bezárása">✕</button></div>
+      <div id="kurzusmutato"></div>
+    </aside>
     <main class="main" id="app"></main>
+    <aside class="drawer drawer-right" id="drawer-jobb" aria-label="Blokkok">
+      <div class="drawerheader"><button class="drawer-close" type="button" data-act="jobb-zar" title="Blokkfiók bezárása" aria-label="Blokkfiók bezárása">✕</button></div>
+      <div id="blokk-tartalom"></div>
+    </aside>
   </div>
+  <button class="drawer-toggler toggler-bal" type="button" data-act="bal-nyit" title="Kurzusmutató megnyitása" aria-label="Kurzusmutató megnyitása">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.2h1.6v1.6H2zM5.2 3.2H14v1.6H5.2zM2 7.2h1.6v1.6H2zM5.2 7.2H14v1.6H5.2zM2 11.2h1.6v1.6H2zM5.2 11.2H14v1.6H5.2z"/></svg></button>
+  <button class="drawer-toggler toggler-jobb" type="button" data-act="jobb-nyit" title="Blokkfiók megnyitása" aria-label="Blokkfiók megnyitása">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5 1.1-1.1L7.2 8l4.4-4.4z"/></svg></button>
   <div id="modal-root"></div>
 
   <script src="data/kurzus.js"></script>

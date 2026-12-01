@@ -30,7 +30,22 @@ window.KURZUS = {
     },
   ],
   kvizek: {
-    moodle: { cim: "Gyakorlófeladatok", leiras: "A Moodle-ön található eredeti gyakorló teszt.", forras: ["moodle:gyakorlo"], viselkedes: "azonnali", oldalankent: 5 },
+    moodle: { cim: "Gyakorlófeladatok", leiras: "A Moodle-ön található eredeti gyakorló teszt.", forras: ["moodle:gyakorlo"], viselkedes: "azonnali", oldalankent: 1,
+      // a Moodle-teszt szakaszai (a 41–52. kérdés szakaszcímei a képernyőképen nem látszottak, ezek becsültek)
+      szakaszok: [
+        { tol: 1, cim: "Fordítómemóriák - Figyelem! Időnként lehet több jó válasz a feleletválasztós kérdéseknél" },
+        { tol: 4, cim: "Szövegszinkronizálás" },
+        { tol: 6, cim: "Gépi fordítás" },
+        { tol: 13, cim: "Szótárak" },
+        { tol: 18, cim: "Szemantika" },
+        { tol: 20, cim: "Montague-nyelvtan" },
+        { tol: 23, cim: "Szóbeágyazások" },
+        { tol: 26, cim: "Többértelműség" },
+        { tol: 29, cim: "Fogalmi reprezentációk" },
+        { tol: 34, cim: "Jelentés-egyértelműsítés és ontológiák" },
+        { tol: 44, cim: "Igaz vagy hamis?" },
+        { tol: 52, cim: "Pontosság, fedés" },
+      ] },
     moodle2: { cim: "További gyakorlófeladatok", leiras: "Kitöltős feladatok: véges átalakító, lemmák, függőségi elemzés (Moodle).", forras: ["moodle:tovabbi"], viselkedes: "azonnali", oldalankent: 1 },
     sz6: { cim: "6. Számítógépes szemantika", leiras: "Többértelműség, WSD, szemantikus hálók, WordNet, ontológiák, Montague, fogalmi gráfok, fogalmi függőség, forgatókönyvek.", forras: ["uj:sz6"], viselkedes: "azonnali", oldalankent: 5 },
     sz7: { cim: "7. Fordítástámogatás: szótárak", leiras: "Szótártípusok, szótárszerkezet, elektronikus szótárak, keresés, LMF, intelligens szótárak problémái.", forras: ["uj:sz7"], viselkedes: "azonnali", oldalankent: 5 },
