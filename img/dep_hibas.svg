@@ -1,0 +1,27 @@
+<svg style="background:#fff" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 506 220" width="506" height="220" font-family="DejaVu Sans" font-size="13">
+<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f4e79"/></marker></defs>
+<text x="46.5" y="188" text-anchor="middle" fill="#111">Lepje</text>
+<text x="46.5" y="206" text-anchor="middle" fill="#7b241c" font-size="11">VERB</text>
+<text x="101.3" y="188" text-anchor="middle" fill="#111">meg</text>
+<text x="101.3" y="206" text-anchor="middle" fill="#7b241c" font-size="11">ADV</text>
+<text x="176.6" y="188" text-anchor="middle" fill="#111">szeretteit</text>
+<text x="176.6" y="206" text-anchor="middle" fill="#7b241c" font-size="11">NOUN</text>
+<text x="276.5" y="188" text-anchor="middle" fill="#111">tartalmas</text>
+<text x="276.5" y="206" text-anchor="middle" fill="#7b241c" font-size="11">ADJ</text>
+<text x="376.4" y="188" text-anchor="middle" fill="#111">ajándékkal</text>
+<text x="376.4" y="206" text-anchor="middle" fill="#7b241c" font-size="11">NOUN</text>
+<text x="459.9" y="188" text-anchor="middle" fill="#111">!</text>
+<text x="459.9" y="206" text-anchor="middle" fill="#7b241c" font-size="11">PUNCT</text>
+<path d="M46.5,170 C46.5,136.0 101.3,136.0 101.3,170" fill="none" stroke="#1f4e79" stroke-width="1.3" marker-end="url(#ah)"/>
+<text x="73.9" y="140.5" text-anchor="middle" fill="#1e8449" font-size="11" font-weight="bold">compound:preverb</text>
+<path d="M46.5,170 C46.5,110.0 176.6,110.0 176.6,170" fill="none" stroke="#1f4e79" stroke-width="1.3" marker-end="url(#ah)"/>
+<text x="111.5" y="121.0" text-anchor="middle" fill="#1e8449" font-size="11" font-weight="bold">obj</text>
+<path d="M46.5,170 C46.5,84.0 276.5,84.0 276.5,170" fill="none" stroke="#1f4e79" stroke-width="1.3" marker-end="url(#ah)"/>
+<text x="161.5" y="101.5" text-anchor="middle" fill="#1e8449" font-size="11" font-weight="bold">amod</text>
+<path d="M46.5,170 C46.5,58.0 376.4,58.0 376.4,170" fill="none" stroke="#1f4e79" stroke-width="1.3" marker-end="url(#ah)"/>
+<text x="211.4" y="82.0" text-anchor="middle" fill="#1e8449" font-size="11" font-weight="bold">nsubj</text>
+<path d="M46.5,170 C46.5,32.0 459.9,32.0 459.9,170" fill="none" stroke="#1f4e79" stroke-width="1.3" marker-end="url(#ah)"/>
+<text x="253.2" y="62.5" text-anchor="middle" fill="#1e8449" font-size="11" font-weight="bold">punct</text>
+<line x1="39.5" y1="6" x2="39.5" y2="168" stroke="#b03a2e" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+<text x="45.5" y="16" fill="#b03a2e" font-size="11" font-weight="bold">root</text>
+</svg>
